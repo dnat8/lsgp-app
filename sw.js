@@ -2,7 +2,7 @@
    Permintaan ke script.google.com / googleusercontent.com TIDAK pernah disentuh atau disimpan. RENCANA bagian 1 dan 5.
    K1.1: hanya menjawab jalur berkas kerangka ini sendiri; jalur lain di lingkupnya (mis. /pramudi/) langsung ke jaringan. */
 'use strict';
-var VERSI = 'K1.4';
+var VERSI = 'K1.5';
 var AWALAN = 'lsgp-kerangka-';
 var CACHE = AWALAN + VERSI;
 var BERKAS = ['./', 'index.html', 'kerangka.css', 'kerangka.js', 'pesan.js', 'konfigurasi.js', 'manifest.webmanifest',

@@ -20,7 +20,12 @@
     pasang: document.getElementById('pasang'),
     versi: document.querySelectorAll('[data-versi]')
   };
-  var aktif = null, bingkai = null, siap = false, pewaktu = null, bingkai2 = null;
+  var aktif = null, bingkai = null, siap = false, pewaktu = null, bingkai2 = null, tawaranPasang = null;
+  function tampilPasang() {
+    var terpasang = false;
+    try { terpasang = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { /* abaikan */ }
+    if (el.pasang) el.pasang.hidden = !(tawaranPasang && !terpasang && !el.pilih.hidden);
+  }
 
   // ---- penyimpanan (boleh gagal: mode privat / pratinjau) ----
   function baca(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -59,6 +64,7 @@
       el.daftar.appendChild(b);
     });
     tampil('pilih');
+    tampilPasang();
   }
 
   // ---- bingkai pintu ----
@@ -157,22 +163,21 @@
     }
   });
 
-  // K1.4: tombol "Pasang aplikasi" (Chrome Android). Hanya muncul bila browser menawarkan pemasangan
-  // (belum terpasang, dibuka di tab biasa). Sesudah terpasang atau dibuka dari ikon, tombol tidak pernah muncul.
-  var tawaranPasang = null;
+  // K1.4/K1.5: tombol "Pasang aplikasi" (Chrome Android). Hanya muncul bila browser menawarkan pemasangan
+  // (belum terpasang, dibuka di tab biasa). Tawaran disimpan walau sedang di dalam pintu, lalu tombol
+  // tampil setiap kali menu dibuka (K1.5). Sesudah terpasang atau dibuka dari ikon, tombol tidak pernah muncul.
   window.addEventListener('beforeinstallprompt', function (ev) {
-    if (el.pilih.hidden) return;          // sedang di dalam pintu: biarkan tawaran bawaan Chrome
     ev.preventDefault();
     tawaranPasang = ev;
-    el.pasang.hidden = false;
+    tampilPasang();
   });
   el.pasang.addEventListener('click', function () {
     if (!tawaranPasang) return;
     var t = tawaranPasang; tawaranPasang = null;
-    el.pasang.hidden = true;
+    tampilPasang();
     try { t.prompt(); } catch (e) { /* abaikan */ }
   });
-  window.addEventListener('appinstalled', function () { tawaranPasang = null; el.pasang.hidden = true; });
+  window.addEventListener('appinstalled', function () { tawaranPasang = null; tampilPasang(); });
 
   window.addEventListener('popstate', function () {
     if (bingkai2) { tutupLapis(); tandaiRiwayat(aktif); return; }   // lapis kedua: Kembali menutup lapis dulu
