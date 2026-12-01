@@ -14,5 +14,14 @@
     { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pilih tempat kerja",
+      "short_name": "Pilih tempat",
+      "description": "Kembali ke menu pilihan Ops lapangan / Bengkel",
+      "url": "./?pilih=1",
+      "icons": [{ "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
