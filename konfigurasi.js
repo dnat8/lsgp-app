@@ -2,7 +2,7 @@
    origin: daftar origin persis bingkai pintu (diukur saat uji). Kosong = cadangan pola Apps Script + cek event.source.
    siap: false = pintu tampil "Segera" dan tidak bisa dipilih. */
 var LSGP_KERANGKA = {
-  versi: 'K1.2',
+  versi: 'K1.3',
   pintu: {
     ops: {
       nama: 'Ops lapangan',

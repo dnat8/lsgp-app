@@ -67,9 +67,17 @@
     if (bingkai) { bingkai.remove(); bingkai = null; }
     siap = false;
   }
+  // K1.3: tombol/gerak Kembali HP (Android) membuka menu. Riwayat: [menu] -> [pintu]; Kembali = popstate -> menu.
+  function tandaiRiwayat(k) {
+    try {
+      if (!history.state || !history.state.lsgpPintu) history.pushState({ lsgpPintu: k }, '', location.pathname);
+      else history.replaceState({ lsgpPintu: k }, '', location.pathname);
+    } catch (e) { /* abaikan */ }
+  }
   function muat(k) {
     henti();
     aktif = k;
+    tandaiRiwayat(k);
     if (!navigator.onLine) { tampilSinyal(); return; }
     bingkai = document.createElement('iframe');
     bingkai.className = 'bingkai';
@@ -146,6 +154,11 @@
         if (u) bukaLapis(u, t.nama);
         break;
     }
+  });
+
+  window.addEventListener('popstate', function () {
+    if (bingkai2) { tutupLapis(); tandaiRiwayat(aktif); return; }   // lapis kedua: Kembali menutup lapis dulu
+    if (aktif) tampilPilih();
   });
 
   window.addEventListener('online', function () { if (aktif && !el.sinyal.hidden) muat(aktif); });
