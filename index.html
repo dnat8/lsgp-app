@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#125A97">
+<title>LSGP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon/ikon-192.png">
+<link rel="stylesheet" href="kerangka.css">
+</head>
+<body>
+<main id="pilih" class="pilih" hidden>
+  <div class="kepala">
+    <img class="logo" src="ikon/logo.svg" alt="Logo PT Lestarisurya Gemapersada" width="48" height="52">
+    <h1>LSGP</h1>
+  </div>
+  <p class="ajak">Pilih tempat kerja. Pilihan diingat di HP ini.</p>
+  <div id="daftar-pintu" class="daftar-pintu"></div>
+  <p class="kaki">Masuk tetap dengan username dan PIN di tiap tempat. Kerangka <span data-versi></span></p>
+</main>
+<div id="wadah" class="wadah" hidden>
+  <section id="sinyal" class="sinyal" hidden aria-live="polite">
+    <img class="logo" src="ikon/logo.svg" alt="" width="48" height="52">
+    <h2>Menunggu sinyal</h2>
+    <p id="sinyal-teks"></p>
+    <button id="coba-lagi" type="button" class="tombol">Coba lagi</button>
+    <button id="ganti-pintu" type="button" class="tombol garis">Ganti tempat kerja</button>
+    <p class="kaki">Kerangka <span data-versi></span></p>
+  </section>
+</div>
+<script src="konfigurasi.js"></script>
+<script src="pesan.js"></script>
+<script src="kerangka.js"></script>
+</body>
+</html>
