@@ -17,6 +17,7 @@
     lapis: document.getElementById('lapis'),
     lapisJudul: document.getElementById('lapis-judul'),
     kembali: document.getElementById('kembali'),
+    pasang: document.getElementById('pasang'),
     versi: document.querySelectorAll('[data-versi]')
   };
   var aktif = null, bingkai = null, siap = false, pewaktu = null, bingkai2 = null;
@@ -155,6 +156,23 @@
         break;
     }
   });
+
+  // K1.4: tombol "Pasang aplikasi" (Chrome Android). Hanya muncul bila browser menawarkan pemasangan
+  // (belum terpasang, dibuka di tab biasa). Sesudah terpasang atau dibuka dari ikon, tombol tidak pernah muncul.
+  var tawaranPasang = null;
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    if (el.pilih.hidden) return;          // sedang di dalam pintu: biarkan tawaran bawaan Chrome
+    ev.preventDefault();
+    tawaranPasang = ev;
+    el.pasang.hidden = false;
+  });
+  el.pasang.addEventListener('click', function () {
+    if (!tawaranPasang) return;
+    var t = tawaranPasang; tawaranPasang = null;
+    el.pasang.hidden = true;
+    try { t.prompt(); } catch (e) { /* abaikan */ }
+  });
+  window.addEventListener('appinstalled', function () { tawaranPasang = null; el.pasang.hidden = true; });
 
   window.addEventListener('popstate', function () {
     if (bingkai2) { tutupLapis(); tandaiRiwayat(aktif); return; }   // lapis kedua: Kembali menutup lapis dulu

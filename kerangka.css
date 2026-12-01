@@ -39,3 +39,4 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--teks);font-famil
 .bilah-kembali{min-height:44px;padding:0 var(--j-2);font:inherit;font-weight:600;color:var(--aksen);background:transparent;border:0;cursor:pointer}
 .bilah-judul{font-size:14px;color:var(--teks-2)}
 .bingkai2{display:block;flex:1;width:100%;border:0}
+.pasang{width:100%;background:var(--aksen);border-color:var(--aksen);color:var(--bg)}
