@@ -2,7 +2,7 @@
    Permintaan ke script.google.com / googleusercontent.com TIDAK pernah disentuh atau disimpan. RENCANA bagian 1 dan 5.
    K1.1: hanya menjawab jalur berkas kerangka ini sendiri; jalur lain di lingkupnya (mis. /pramudi/) langsung ke jaringan. */
 'use strict';
-var VERSI = 'K1.5';
+var VERSI = 'K1.6';
 var AWALAN = 'lsgp-kerangka-';
 var CACHE = AWALAN + VERSI;
 var BERKAS = ['./', 'index.html', 'kerangka.css', 'kerangka.js', 'pesan.js', 'konfigurasi.js', 'manifest.webmanifest',
@@ -12,7 +12,11 @@ var JALUR = BERKAS.map(function (b) { return new URL(b, self.registration.scope)
 var HALAMAN = [LINGKUP, LINGKUP + 'index.html'];
 
 self.addEventListener('install', function (ev) {
-  ev.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BERKAS); }).then(function () { return self.skipWaiting(); }));
+  // K1.6: ambil langsung dari server (cache: 'reload'), bukan dari cache HTTP browser. Tanpa ini, versi baru
+  // bisa tersimpan berisi berkas lama (GitHub Pages memberi max-age 600; temuan 1 Des: cache K1.5 berisi K1.4).
+  ev.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(BERKAS.map(function (b) { return new Request(b, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (ev) {
