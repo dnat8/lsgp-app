@@ -11,8 +11,12 @@
     'pilih-pintu': ['jenis', 'lsgp'],
     'muat-ulang':  ['jenis', 'lsgp', 'pintu'],
     'buka-luar':   ['jenis', 'lsgp', 'pintu', 'url'],
-    'versi':       ['jenis', 'lsgp', 'pintu', 'v']
+    'versi':       ['jenis', 'lsgp', 'pintu', 'v'],
+    'buka-tiket':  ['jenis', 'lsgp', 'menu', 'pintu', 'tiket', 'tujuan']   // K1.2: hanya pintu dengan `tiket: true` (Korwil)
   };
+  var TUJUAN_TIKET = ['IZIN', 'BA04'];
+  var POLA_TIKET = /^[A-Za-z0-9_-]{16,1000}\.[A-Za-z0-9_-]{16,200}$/, MAKS_TIKET = 1200;
+  var POLA_EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
   var POLA_ORIGIN = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   var HOST_LUAR = ['script.google.com', 'docs.google.com', 'lsgp.co.id', 'www.lsgp.co.id'];
   var MAKS_JUMLAH = 999, MAKS_URL = 2000, MAKS_V = 20, DALAM_BINGKAI = 3, MAKS_ANAK = 20;
@@ -42,6 +46,11 @@
         break;
       case 'versi':
         if (typeof m.v !== 'string' || !m.v || m.v.length > MAKS_V || !/^[0-9A-Za-z.\-]+$/.test(m.v)) return null;
+        break;
+      case 'buka-tiket':
+        if (TUJUAN_TIKET.indexOf(m.tujuan) === -1) return null;
+        if (typeof m.menu !== 'string' || !/^[a-z]{1,20}$/.test(m.menu)) return null;
+        if (typeof m.tiket !== 'string' || m.tiket.length > MAKS_TIKET || !POLA_TIKET.test(m.tiket)) return null;
         break;
     }
     return m.jenis;
@@ -74,7 +83,18 @@
     return sumberDiDalam(sumber, bingkai, DALAM_BINGKAI);
   }
 
-  var api = { bentukSah: bentukSah, asalSah: asalSah, urlLuarSah: urlLuarSah, sumberDiDalam: sumberDiDalam,
+  // K1.2: alamat tujuan tiket disusun kerangka SENDIRI dari konfigurasinya (tanpa URL dari pintu = tanpa pengalihan terbuka).
+  // t = { url: 'https://script.google.com/macros/s/<id>/exec', menu: { <kata>: '<kueri tetap>' } }
+  function alamatTiket(t, menu, tiket) {
+    if (!t || typeof t.url !== 'string' || !POLA_EXEC.test(t.url) || !t.menu) return null;
+    if (!Object.prototype.hasOwnProperty.call(t.menu, menu)) return null;
+    var q = t.menu[menu];
+    if (typeof q !== 'string' || !/^[a-z]+=[a-z0-9]+(&[a-z]+=[a-z0-9]+)*$/.test(q)) return null;
+    if (typeof tiket !== 'string' || tiket.length > MAKS_TIKET || !POLA_TIKET.test(tiket)) return null;
+    return t.url + '?' + q + '&wadah=lsgp#t=' + tiket;
+  }
+
+  var api = { bentukSah: bentukSah, asalSah: asalSah, alamatTiket: alamatTiket, TUJUAN_TIKET: TUJUAN_TIKET, urlLuarSah: urlLuarSah, sumberDiDalam: sumberDiDalam,
     JENIS: JENIS, POLA_ORIGIN: POLA_ORIGIN, HOST_LUAR: HOST_LUAR, MAKS_JUMLAH: MAKS_JUMLAH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LSGP_PESAN = api;

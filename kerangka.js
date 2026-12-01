@@ -1,6 +1,6 @@
 /* Kerangka LSGP · layar Pilih pintu, bingkai pintu, layar Menunggu sinyal.
    Kerangka TIDAK melihat PIN, token, atau isian. Yang disimpan di HP hanya:
-   lsgp-pintu ('ops'|'bengkel') dan lsgp-antrean-<pintu> (bilangan 0–999). RENCANA bagian 1. */
+   lsgp-pintu ('ops'|'bengkel'|'korwil') dan lsgp-antrean-<pintu> (bilangan 0–999). RENCANA bagian 1. */
 (function () {
   'use strict';
   var K = window.LSGP_KERANGKA, P = window.LSGP_PESAN;
@@ -14,9 +14,12 @@
     sinyalTeks: document.getElementById('sinyal-teks'),
     cobaLagi: document.getElementById('coba-lagi'),
     gantiPintu: document.getElementById('ganti-pintu'),
+    lapis: document.getElementById('lapis'),
+    lapisJudul: document.getElementById('lapis-judul'),
+    kembali: document.getElementById('kembali'),
     versi: document.querySelectorAll('[data-versi]')
   };
-  var aktif = null, bingkai = null, siap = false, pewaktu = null;
+  var aktif = null, bingkai = null, siap = false, pewaktu = null, bingkai2 = null;
 
   // ---- penyimpanan (boleh gagal: mode privat / pratinjau) ----
   function baca(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -59,6 +62,7 @@
 
   // ---- bingkai pintu ----
   function henti() {
+    tutupLapis();
     if (pewaktu) { clearTimeout(pewaktu); pewaktu = null; }
     if (bingkai) { bingkai.remove(); bingkai = null; }
     siap = false;
@@ -79,6 +83,25 @@
       pewaktu = null;
       if (!siap && !navigator.onLine) tampilSinyal();   // ada sinyal = bingkai tetap tampil walau 'siap' tidak datang
     }, K.tungguSiapMs);
+  }
+
+  // ---- K1.2: lapis kedua (Izin/BA04 lewat tiket), di atas pintu yang tetap hidup di bawahnya ----
+  // Pesan dari lapis kedua tidak pernah diterima: asalSah memeriksa sumber terhadap bingkai pintu, bukan bingkai2.
+  function bukaLapis(url, judul) {
+    tutupLapis();
+    bingkai2 = document.createElement('iframe');
+    bingkai2.className = 'bingkai2';
+    bingkai2.title = judul;
+    bingkai2.setAttribute('referrerpolicy', 'strict-origin');
+    bingkai2.setAttribute('allow', 'camera; geolocation');
+    bingkai2.src = url;
+    el.lapisJudul.textContent = judul;
+    el.lapis.appendChild(bingkai2);
+    el.lapis.hidden = false;
+  }
+  function tutupLapis() {
+    if (bingkai2) { bingkai2.remove(); bingkai2 = null; }
+    if (el.lapis) el.lapis.hidden = true;
   }
 
   // ---- layar Menunggu sinyal ----
@@ -116,12 +139,19 @@
         break;
       case 'versi':
         break;   // diterima, diabaikan (diagnosa nanti)
+      case 'buka-tiket':
+        if (!K.pintu[aktif].tiket || !K.tujuan) break;   // hanya pintu bertanda tiket (Korwil)
+        var t = K.tujuan[ev.data.tujuan];
+        var u = P.alamatTiket(t, ev.data.menu, ev.data.tiket);
+        if (u) bukaLapis(u, t.nama);
+        break;
     }
   });
 
   window.addEventListener('online', function () { if (aktif && !el.sinyal.hidden) muat(aktif); });
   el.cobaLagi.addEventListener('click', function () { if (aktif) muat(aktif); });
   el.gantiPintu.addEventListener('click', tampilPilih);
+  el.kembali.addEventListener('click', tutupLapis);
 
   for (var i = 0; i < el.versi.length; i++) el.versi[i].textContent = K.versi;
 

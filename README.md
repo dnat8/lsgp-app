@@ -4,4 +4,4 @@ Kerangka aplikasi "LSGP" untuk HP lapangan PT Lestarisurya Gemapersada: satu iko
 Berisi hanya halaman pembungkus, manifest, ikon, dan service worker. **Tanpa data, tanpa kunci, tanpa kode server.**
 Masuk dan semua isian tetap di sistem masing-masing.
 
-Sumber dipegang di repo internal (`Aplikasi LSGP/src`, commit 0223aa5a). Jangan mengubah berkas di sini secara langsung.
+Sumber dipegang di repo internal (`Aplikasi LSGP/src`, commit d9419f99). Jangan mengubah berkas di sini secara langsung.
